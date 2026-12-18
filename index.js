@@ -1,7 +1,7 @@
 import * as E from './engine.js';
 const CREDIT='<a class="author-credit" href="https://t.me/Usagi_s_Cabinet" target="_blank" rel="noopener noreferrer">Создано Usagi’s Cabinet · Telegram ↗</a>';
 const KEY='nova_spectrum_living_protocol_v1', ASSET=new URL('./assets/',import.meta.url).href;
-const getCtx=()=>globalThis.SillyTavern?.getContext?.();
+const getCtx=()=>{try{return globalThis.SillyTavern?.getContext?.();}catch(e){console.warn('[NOVA] Context is not ready',e);return null;}};
 const preview=!getCtx() && document.body.dataset.novaPreview==='true';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,action,extra='',classes='')=>`<button class="${classes}" data-action="${action}" ${extra}>${esc(label)}</button>`;
@@ -10,10 +10,16 @@ const select=(name,value,choices,label)=>`<label class="field">${esc(label)}<sel
 const sections= {home:['⌂','Главная'],monitor:['✧','Мониторинг'],medical:['✚','Медконтроль'],tasks:['✓','Задания'],incidents:['△','Инциденты'],archive:['▤','Архив'],contracts:['◇','Контракты'],portal:['◎','Гражданский портал'],settings:['⚙','Настройки']};
 let state=E.fresh(),tab='home',shown=preview,busy=false,search='',notice='',chatToken='',generation=0,saveTimer,analysisEpoch=0,savePending=false;
 let scriptApi={};
-if(getCtx())try{scriptApi=await import('/script.js');}catch(e){console.warn('[NOVA] Core import unavailable',e);}
+// The host's main module must never block extension initialization.
+if(getCtx()&&typeof getCtx()?.setExtensionPrompt!=='function'&&typeof document.baseURI==='string'){
+ const coreUrl=new URL('script.js',document.baseURI).href;
+ import(coreUrl).then(api=>{scriptApi=api;updatePrompt();}).catch(e=>console.warn('[NOVA] Core prompt API unavailable',e));
+}
 const host=document.createElement('div');host.id='nova-spectrum-extension-host';
+// Independent from the user's theme and floating-button collectors.
+if(host.style)Object.assign(host.style,{position:'fixed',inset:'0',width:'0',height:'0',overflow:'visible',zIndex:'2147483600',pointerEvents:'none'});
 const root=host.attachShadow({mode:'open'});document.body.append(host);
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./style.css',import.meta.url).href;root.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./style.css?v=0.1.1',import.meta.url).href;root.append(css);
 const mount=document.createElement('div');root.append(mount);
 function token(){const c=getCtx();return c?String(c.getCurrentChatId?.()??c.chatId??c.chat?.[0]?.send_date??''):'preview';}
 function hasChat(){return preview||!!token()&&!!getCtx()?.chatMetadata;}
@@ -66,7 +72,7 @@ function renderSettings(){const p=state.profile;const types=Object.fromEntries((
 function content(){switch(tab){case 'monitor':return renderMonitor();case 'medical':return renderMedical();case 'tasks':return titleLine('Оперативные задания')+panel('Назначения',cardTasks())+panel('Новая задача',`<form data-form="task">${text('title','','Название')}${text('description','','Цель')}${select('rank','I',{'I':'I','II':'II','III':'III','IV':'IV','V':'V'},'Ранг угрозы')}${button('Добавить','submit','type="submit"')}</form>`);case 'incidents':return titleLine('Журнал инцидентов')+panel('События',button('Сгенерировать сюжетный повод','incident')+recordIncidents())+panel('История изменений',(state.profile.mode==='bureau'?state.history:[]).map(h=>`<p class="history">День ${esc(h.day)} · ${esc(h.text)}</p>`).join('')||empty('История пуста.'));case 'archive':return renderArchive();case 'contracts':return renderContracts();case 'portal':return renderPortal();case 'settings':return renderSettings();default:return renderHome();}}
 function render(){
  if(!availableTabs().includes(tab))tab='home';
- mount.innerHTML=`<button class="launcher" data-action="toggle" aria-label="Открыть NOVA" title="NOVA">✦</button>${shown?`<div class="backdrop" data-action="toggle"></div><main class="window ${state.profile.mode==='curse'||state.profile.mode==='hidden'?'private-mode':''}" role="dialog" aria-label="NOVA Spectrum Living Protocol"><header><div class="brand"><div class="mark">✦</div><div><b>ПРОТОКОЛ СПЕКТР</b><small>БЮРО СПЕКТРАЛЬНОГО КОНТРОЛЯ · NOVA</small></div></div><div class="row"><span class="sync">${state.enabled?'● Активен':'○ Неактивен'}</span>${button('×','toggle','aria-label="Закрыть NOVA"','close')}</div></header>${!hasChat()?`<div class="welcome">${empty('Откройте чат SillyTavern, чтобы начать.')}</div>`:!state.enabled?`<div class="welcome"><img src="${ASSET}nova.webp" alt="Нова"><h1>NOVA</h1><p>Spectrum Living Protocol</p>${CREDIT}<p>Включите сопровождение для этого чата. Другие чаты не изменятся.</p>${button('Активировать','enable','','primary')}</div>`:`<div class="shell"><nav>${availableTabs().map(k=>`<button data-action="nav" data-tab="${k}" class="${tab===k?'active':''}"><span>${sections[k][0]}</span>${sections[k][1]}</button>`).join('')}<div class="nav-footer">РЕГИСТРАЦИЯ · КОНТРОЛЬ</div>${CREDIT}</nav><div class="workspace"><div class="toolbar"><small>День ${esc(state.time.day)} · ${esc(state.time.date||state.time.period)}</small>${button(busy?'Анализ…':'Синхронизировать РП','analyze',busy?'disabled':'')}${button('Обновить архив','scan')}</div>${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div class="screen">${content()}</div></div></div>`}</main>`:''}`;
+ mount.innerHTML=`${preview?'<button class="launcher" data-action="toggle" aria-label="Открыть NOVA" title="NOVA">✦</button>':''}${shown?`<div class="backdrop" data-action="toggle"></div><main class="window ${state.profile.mode==='curse'||state.profile.mode==='hidden'?'private-mode':''}" role="dialog" aria-label="NOVA Spectrum Living Protocol"><header><div class="brand"><div class="mark">✦</div><div><b>ПРОТОКОЛ СПЕКТР</b><small>БЮРО СПЕКТРАЛЬНОГО КОНТРОЛЯ · NOVA</small></div></div><div class="row"><span class="sync">${state.enabled?'● Активен':'○ Неактивен'}</span>${button('×','toggle','aria-label="Закрыть NOVA"','close')}</div></header>${!hasChat()?`<div class="welcome">${empty('Откройте чат SillyTavern, чтобы начать.')}</div>`:!state.enabled?`<div class="welcome"><img src="${ASSET}nova.webp" alt="Нова"><h1>NOVA</h1><p>Spectrum Living Protocol</p>${CREDIT}<p>Включите сопровождение для этого чата. Другие чаты не изменятся.</p>${button('Активировать','enable','','primary')}</div>`:`<div class="shell"><nav>${availableTabs().map(k=>`<button data-action="nav" data-tab="${k}" class="${tab===k?'active':''}"><span>${sections[k][0]}</span>${sections[k][1]}</button>`).join('')}<div class="nav-footer">РЕГИСТРАЦИЯ · КОНТРОЛЬ</div>${CREDIT}</nav><div class="workspace"><div class="toolbar"><small>День ${esc(state.time.day)} · ${esc(state.time.date||state.time.period)}</small>${button(busy?'Анализ…':'Синхронизировать РП','analyze',busy?'disabled':'')}${button('Обновить архив','scan')}</div>${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div class="screen">${content()}</div></div></div>`}</main>`:''}`;
 }
 function scan(){const c=getCtx();const scene=(c?.chat||[]).slice(-10).map(m=>m.mes||'').join('\n');state.matches=E.matchKeys(state.archive.items,scene);commit();}
 const messageData=()=>{const c=getCtx();return (c?.chat||[]).map(m=>({name:m.name||'',mes:m.mes||'',date:m.send_date??'',user:!!m.is_user}));};
@@ -84,7 +90,7 @@ async function analyze(){
  }catch(e){if(epoch===analysisEpoch){notice='Синхронизация не выполнена: '+String(e.message||e);state.lastError=notice;}}
  finally{if(epoch===analysisEpoch){busy=false;commit();}}
 }
-root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='submit')return;
+root.addEventListener('click',e=>{const b=e.target?.closest?.('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='submit')return;
  if(a==='toggle'){shown=!shown;render();return;}if(a==='nav'){tab=b.dataset.tab;render();return;}
  if(a==='enable'){state.enabled=true;tab='settings';commit();return;}if(a==='disable'){state.enabled=false;analysisEpoch++;busy=false;commit();return;}
  if(!state.enabled)return;
@@ -115,3 +121,12 @@ root.addEventListener('change',async e=>{const el=e.target;if(el.dataset.role===
 root.addEventListener('keydown',e=>{if(e.key==='Escape'){shown=false;render();}});
 const c=getCtx();if(c?.eventSource){const types=c.event_types??c.eventTypes??{};const on=(key,fn)=>{if(types[key])c.eventSource.on(types[key],fn);};on('CHAT_CHANGED',load);on('APP_READY',load);on('MESSAGE_SENT',()=>{if(state.enabled)scan();});on('MESSAGE_RECEIVED',()=>{if(!state.enabled||busy)return;state.turns++;if(state.autoIncidents&&state.turns%state.incidentEvery===0&&!state.incidents.some(x=>x.status==='pending'&&E.visibleEvent(state,x)))E.incident(state);scan();if(state.auto&&state.turns%state.every===0){const epoch=analysisEpoch,snap=token();setTimeout(()=>{if(epoch===analysisEpoch&&snap===token())analyze();},2500);}});}
 load();
+
+// Native SillyTavern controls call this entry point; preview uses its own launcher.
+export function openNova(settings=false){
+ if(token()!==chatToken)load();
+ if(settings&&state.enabled)tab='settings';
+ shown=true;render();
+}
+export function closeNova(){shown=false;render();}
+export function getNovaStatus(){return {hasChat:hasChat(),enabled:!!state.enabled,mode:state.profile.mode};}

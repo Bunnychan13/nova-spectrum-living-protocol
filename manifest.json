@@ -3,8 +3,8 @@
   "loading_order": 110,
   "requires": [],
   "optional": [],
-  "js": "index.js",
+  "js": "bootstrap.js",
   "author": "Usagi's Cabinet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "homePage": "https://t.me/Usagi_s_Cabinet"
 }
