@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../engine.js';
+const subject=(kind,mode='bureau')=>{let s=E.fresh();s.enabled=true;s.profile.kind=kind;s.profile.mode=mode;E.normalizeMode(s);return s;};
+test('routine exactly once each morning for both sensory species',()=>{
+ for(const kind of ['hound','canary']){const s=subject(kind);s.time.period='Утро';assert.equal(E.routine(s),true);assert.equal(s.tasks.length,3);assert.equal(E.routine(s),false);s.time.day++;assert.equal(E.routine(s),true);assert.equal(s.tasks.length,6);}
+});
+test('civilian and curse have no Bureau duties',()=>{for(const kind of ['civilian','curse']){const s=subject(kind);s.time.period='Утро';assert.equal(E.routine(s),false);E.incident(s,()=>0);assert.equal(s.tasks.length,0);assert.equal(s.incidents.length,1);}});
+test('hidden role cannot see Bureau incidents or inject tasks',()=>{const s=subject('hound');E.incident(s,()=>0);assert.match(E.buildPrompt(s),/Незавершённые цели/);s.profile.mode='hidden';assert.equal(E.visibleEvent(s,s.incidents[0]),false);assert.doesNotMatch(E.buildPrompt(s),/Незавершённые цели|Неясная сигнатура/);});
+test('incident is pending and inserted into prompt',()=>{let s=subject('canary');const event=E.incident(s,()=>0);assert.equal(event.status,'pending');assert.match(E.buildPrompt(s),/Возможные завязки/);event.status='observed';assert.doesNotMatch(E.buildPrompt(s),/Возможные завязки/);});
+test('state changes are bounded and not fabricated from empty metrics',()=>{let s=subject('resonator');s.metrics.stability=90;E.applyAnalysis(s,{deltas:{stability:10000,potential:10,unknown:555}});assert.equal(s.metrics.stability,100);assert.equal(s.metrics.potential,undefined);assert.equal(s.metrics.unknown,undefined);});
+test('archive import, regex matching, closed access',()=>{let s=subject('resonator');s.archive=E.importArchive({entries:{0:{comment:'Проклятия',key:['/прокляти[ея]/i'],content:'Лор'},1:{comment:'Disabled',key:['проклятие'],content:'x',disable:true}}});assert.deepEqual(E.matchKeys(s.archive.items,'Появилось проклятие'),['0']);assert.equal(s.archive.items.length,1);assert.equal(E.archiveVisible(s,'0'),false);s.archive.levels[0]=2;assert.equal(E.archiveVisible(s,'0'),false);s.profile.clearance=2;assert.equal(E.archiveVisible(s,'0'),true);s.profile.mode='hidden';assert.equal(E.archiveVisible(s,'0'),false);s.archive.publicIds.push('0');assert.equal(E.archiveVisible(s,'0'),true);});
+test('unrelated chats disabled and parsing rejects invalid text',()=>{assert.equal(E.buildPrompt(E.fresh()),'');assert.throws(()=>E.parseReport('not json'));assert.deepEqual(E.parseReport('```json\n{"deltas":{}}\n```'),{deltas:{}});});
+test('canon profiles are distinct from generations',()=>{assert.ok(E.PROFILES.hound.includes('Бета — тактик'));assert.ok(E.PROFILES.canary.includes('Территориальный'));assert.ok(E.PROFILES.resonator.includes('Манипулятор спектра (Shaper)'));});
