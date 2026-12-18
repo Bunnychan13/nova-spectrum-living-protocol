@@ -1,0 +1,14 @@
+{
+  "name": "nova-spectrum-living-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "author": {
+    "name": "Usagi's Cabinet",
+    "url": "https://t.me/Usagi_s_Cabinet"
+  },
+  "homepage": "https://t.me/Usagi_s_Cabinet"
+}

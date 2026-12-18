@@ -1,0 +1,10 @@
+{
+  "display_name": "NOVA · Spectrum Living Protocol",
+  "loading_order": 110,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "Usagi's Cabinet",
+  "version": "0.1.0",
+  "homePage": "https://t.me/Usagi_s_Cabinet"
+}

@@ -1,0 +1,4 @@
+node_modules/
+*.log
+nova-state.json
+.DS_Store
