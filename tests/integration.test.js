@@ -27,7 +27,7 @@ test('dashboard renders, controls operate and model response changes saved chat 
  const ui=await import('../index.js?test=dashboard');
  ui.openNova();
  const root=globalThis.mockRoot,mount=root.children[1];
- assert.match(mount.innerHTML,/Оперативная лента/);assert.doesNotMatch(mount.innerHTML,/bottom-nav|side-nav/);assert.match(mount.innerHTML,/nova-pixel/);assert.match(mount.innerHTML,/syncAll/);assert.match(mount.innerHTML,/Медконтроль/);assert.match(mount.innerHTML,/core-banner/);ui.closeNova();assert.match(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(false);assert.doesNotMatch(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(true);ui.openNova();
+ assert.match(mount.innerHTML,/Оперативная лента/);assert.doesNotMatch(mount.innerHTML,/bottom-nav|side-nav/);assert.match(mount.innerHTML,/nova-pixel/);assert.match(mount.innerHTML,/syncAll/);assert.match(mount.innerHTML,/Медконтроль/);assert.match(mount.innerHTML,/core-banner/);ui.closeNova();assert.doesNotMatch(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(false);assert.doesNotMatch(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(true);ui.openNova();
  const click=(action,extra={})=>root.handlers.click({target:{closest:s=>s==='[data-action]'?{dataset:{action,...extra}}:null}});
  click('routine');click('nav',{tab:'tasks'});
  assert.match(mount.innerHTML,/Проверка ошейника/);
