@@ -42,3 +42,27 @@ export function sourceExcerpt(s,rows,c,scene){
  for(const {x} of ranked){if(budget<250)break;const entry=('Лорбук '+(x.book||s.archive.name)+': '+x.title+'\n'+x.content.slice(0,1800)).slice(0,budget);out.push(entry);budget-=entry.length;}
  return out.join('\n\n');
 }
+
+// Persona filenames are keyed by identity, not by the last globally selected image.
+const keyName = value => String(value||'').trim().normalize('NFKC').toLocaleLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+export function personaAvatar(c, name, liveUrl=''){
+ const p=c?.powerUserSettings||{}, names=p.personas||{}, target=keyName(name||c?.name1);
+ const named=Object.entries(names).filter(([,n])=>keyName(typeof n==='string'?n:n?.name)===target);
+ const candidates=named.map(([file])=>file);
+ const locked=[c?.chatMetadata?.persona,c?.chatMetadata?.persona_avatar,c?.chatMetadata?.user_avatar].find(x=>typeof x==='string'&&x);
+ if(locked&&candidates.includes(locked))return locked;
+ if(candidates.length===1)return candidates[0];
+ const msgs=(c?.chat||[]).filter(m=>m.is_user&&keyName(m.name)===target).reverse();
+ const historical=msgs.find(m=>typeof m.force_avatar==='string'&&m.force_avatar&&!['true','false'].includes(m.force_avatar));
+ if(historical){const url=historical.force_avatar;if(!candidates.length||candidates.some(f=>url.includes(f)||url.includes(encodeURIComponent(f))))return url;}
+ if(candidates.length>1){const current=[c?.userAvatar,c?.user_avatar,p.persona_avatar,locked].find(x=>candidates.includes(x));return current||candidates[0];}
+ // Never use a known different persona's face. A chat lock or current avatar without conflicting identity is a fallback.
+ if(Object.keys(names).length)return '';
+ if(locked)return locked;
+ if(target&&keyName(c?.name1)&&target!==keyName(c.name1))return '';
+ return c?.userAvatar||c?.user_avatar||p.persona_avatar||liveUrl||'';
+}
+export function localAvatarUrl(file,base,who='user'){
+ if(typeof file!=='string'||!file||typeof base!=='string')return '';
+ try{const b=new URL(base);const source=/^(?:https?:|\/|\.\/|thumbnail\?|User Avatars\/|characters\/)/i.test(file)?new URL(file,b):new URL((who==='user'?'User Avatars/':'characters/')+encodeURIComponent(file),b);return source.origin===b.origin&&['http:','https:'].includes(source.protocol)?source.href:'';}catch{return '';}
+}
