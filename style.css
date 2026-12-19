@@ -149,7 +149,7 @@ button,.file-button{background:var(--card);border:1px solid var(--line);border-r
 .feed-window .feed-id strong{font-size:17px}.feed-window .feed-id small{font-size:11px;color:var(--muted)}
 .feed-window .feed-profile .profile-divider{height:42px}
 .feed-window .nova-line{position:relative;align-items:flex-start;gap:8px;padding:0 0 15px}
-.nova-pixel{background-image:url('./nova-emotions.webp?v=0.5.0');background-size:300% 200%;background-position:0 0;image-rendering:auto;display:inline-block;width:90px;height:90px}
+.nova-pixel{background-image:url('./nova-emotions.webp?v=0.5.1');background-size:300% 200%;background-position:0 0;image-rendering:auto;display:inline-block;width:90px;height:90px}
 .nova-pixel.thinking{background-position:50% 0}.nova-pixel.sad{background-position:100% 0}.nova-pixel.alert{background-position:0 100%}.nova-pixel.sleep{background-position:50% 100%}.nova-pixel.glitch{background-position:100% 100%}
 .feed-window .nova-line .nova-pixel{width:90px;height:90px;align-self:center;filter:drop-shadow(0 3px 4px #0004)}
 .feed-window .nova-bubble{background:var(--card);border-radius:5px 12px 12px 12px;border-color:var(--line);padding:10px 12px;box-shadow:0 2px 9px #0001}
@@ -261,3 +261,24 @@ button,.file-button{background:var(--card);border:1px solid var(--line);border-r
 .feed-window.scheme-light .nova-line .nova-pixel{filter:drop-shadow(0 3px 6px #7a551f55)}
 /* кнопка день/ночь в шапке */
 .feed-window .header-actions .icon-button{font-size:19px}
+
+/* задания: статус вместо кнопки (отмечает модель) */
+.feed-window .feed-task .task-state{display:grid;place-items:center;flex-shrink:0;cursor:default;color:var(--accent)}
+.feed-window .feed-task.is-done .task-state{background:color-mix(in srgb,var(--good),transparent 82%);border-color:var(--good);color:var(--good);font-weight:700}
+.feed-window .feed-task.is-done b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.65}
+.feed-window .feed-task.is-done p{opacity:.5}
+.feed-window .task-hint{display:block;margin-top:8px;color:var(--muted);font-size:11px;font-style:italic}
+
+/* спектральная диаграмма резонанса */
+.nv-radar{display:block;width:100%;max-width:360px;margin:4px auto 10px;overflow:visible}
+.nv-ring{fill:none;stroke:var(--line);stroke-width:1}
+.nv-ring:first-of-type{stroke:var(--gold-lo,var(--line));stroke-width:1.2}
+.nv-axis{stroke:var(--line);stroke-dasharray:2 3}
+.nv-area{fill:color-mix(in srgb,var(--accent),transparent 74%);stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--glow,transparent))}
+.nv-dot{fill:var(--accent);stroke:var(--card);stroke-width:1.5}.nv-dot.positive{fill:var(--good)}.nv-dot.caution{fill:var(--caution)}.nv-dot.critical{fill:var(--bad)}
+.nv-star{fill:var(--accent);font:13px Georgia,serif;opacity:.55}
+.nv-lab{fill:var(--muted);font:10.5px Arial,sans-serif}.nv-val{fill:var(--ink);font-weight:700}
+/* печать на личном деле */
+.feed-profile .stamp{position:absolute;right:12px;bottom:-9px;transform:rotate(-4deg);padding:2px 8px;border:2px double currentColor;border-radius:3px;font:700 9px/1.2 Arial,sans-serif;letter-spacing:1.6px;color:var(--bad);background:color-mix(in srgb,var(--card),transparent 8%);opacity:.82;pointer-events:none;mix-blend-mode:normal}
+.feed-window.theme-curse .feed-profile .stamp{color:var(--accent)}
+.feed-window .feed-profile{margin-bottom:20px}

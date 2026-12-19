@@ -2,7 +2,7 @@
  * NOVA native integration. This module has no imports at initialization time.
  * It remains usable even if the primary UI module fails to load.
  */
-export const VERSION='0.5.0';
+export const VERSION='0.5.1';
 const IDS={wand:'nova-spectrum-wand',settings:'nova-spectrum-settings',floating:'nova-spectrum-floating',status:'nova-spectrum-status'};
 const FLOAT_KEY='nova_spectrum_show_launcher_v2';
 let modulePromise=null, Ui=null, failure='',attempts=0,timer=null,ready=false,loadAttempts=0;
@@ -25,10 +25,10 @@ async function loadUi(){
  if(!context())throw Error('SillyTavern ещё загружается. Попробуйте снова.');
  status('Загрузка интерфейса NOVA…');
  // Do not await host modules during startup. The versioned import invalidates stale UI cache.
- const uiUrl=new URL('./index.js?v=0.5.0',import.meta.url);
+ const uiUrl=new URL('./index.js?v=0.5.1',import.meta.url);
  if(loadAttempts++)uiUrl.searchParams.set('retry',String(loadAttempts));
  modulePromise=import(uiUrl.href).then(ui=>{
-  Ui=ui;failure='';ui.setLauncherPreference?.(showFloating());status('NOVA '+VERSION+' · готова к работе.');return ui;
+  Ui=ui;failure='';ui.setLauncherPreference?.(showFloating());const legacy=byId(IDS.floating);if(legacy)legacy.style.display='none';status('NOVA '+VERSION+' · готова к работе.');return ui;
  }).catch(error=>{modulePromise=null;reportError(error);throw error;});
  return modulePromise;
 }
@@ -59,7 +59,7 @@ function addSettings(){
  const buttons=outer.querySelector('[data-nova-buttons]');
  buttons.append(nativeButton('Открыть NOVA','fa-solid fa-star',()=>openNativeNova()),nativeButton('Профиль и режимы','fa-solid fa-gear',()=>openNativeNova(true)));
  const checkbox=outer.querySelector('[data-nova-floating]');checkbox.checked=showFloating();
- checkbox.addEventListener('change',()=>{try{localStorage.setItem(FLOAT_KEY,checkbox.checked?'1':'0');}catch{}Ui?.setLauncherPreference?.(checkbox.checked);const el=byId(IDS.floating);if(el)setImp(el,'display',checkbox.checked?'flex':'none');else addFloating();});
+ checkbox.addEventListener('change',()=>{try{localStorage.setItem(FLOAT_KEY,checkbox.checked?'1':'0');}catch{}const el=byId(IDS.floating);if(Ui){Ui.setLauncherPreference?.(checkbox.checked);if(el)el.style.display='none';}else if(el)el.style.display=checkbox.checked?'flex':'none';});
  const auto=outer.querySelector('[data-nova-auto]'),theme=outer.querySelector('[data-nova-theme]');
  const sync=()=>{const p=Ui?.getNovaPreferences?.();if(!p)return;if(auto)auto.checked=p.auto;if(theme)theme.value=p.theme;};
  if(auto)auto.addEventListener('change',()=>loadUi().then(ui=>ui.setNovaPreference('auto',auto.checked)).catch(()=>{}));
@@ -69,31 +69,11 @@ function addSettings(){
  status(Ui?'NOVA '+VERSION+' · готова к работе.':failure?'Ошибка запуска NOVA: '+failure:'NOVA '+VERSION+' · загрузка');
  return true;
 }
-const setImp=(el,k,v)=>{if(typeof el.style.setProperty==='function')el.style.setProperty(k,v,'important');else el.style[k.replace(/-([a-z])/g,(m,c)=>c.toUpperCase())]=v;};
 function addFloating(){
- if(!document.body)return;
- const old=byId(IDS.floating);if(old){setImp(old,'display',showFloating()?'flex':'none');return;}
- const POS_KEY='nova_spectrum_launcher_pos_v1';
- const el=document.createElement('button');el.id=IDS.floating;el.type='button';el.title='Открыть NOVA · Протокол Спектр';el.setAttribute('aria-label','Открыть NOVA · Протокол Спектр');
- let sprite='';try{sprite=new URL('./nova-emotions.webp?v=0.5.0',import.meta.url).href;}catch{}
- const art=document.createElement('span');art.setAttribute('aria-hidden','true');
- Object.assign(art.style,{width:'44px',height:'44px',display:'block',pointerEvents:'none',backgroundImage:sprite?`url("${sprite}")`:'none',backgroundSize:'300% 200%',backgroundPosition:'0 0',backgroundRepeat:'no-repeat',filter:'drop-shadow(0 2px 4px #0008)'});
- const label=document.createElement('span');label.textContent='NOVA';
- Object.assign(label.style,{fontSize:'8px',fontWeight:'700',letterSpacing:'1.9px',lineHeight:'1',color:'#e9d1a5',pointerEvents:'none'});
- el.append(art,label);
- const css={position:'fixed',right:'10px',bottom:'calc(150px + env(safe-area-inset-bottom, 0px))',left:'auto',top:'auto',width:'60px',height:'62px',padding:'2px 0 5px',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'2px',border:'1.5px solid #e6c992',borderRadius:'18px',background:'radial-gradient(circle at 30% 20%,#5a4636,#1f1815)',boxShadow:'0 4px 18px #000a,0 0 16px #d5b47c55,inset 0 0 0 3px #cfa76f24',zIndex:'2147483500',cursor:'pointer',touchAction:'none',userSelect:'none',webkitTapHighlightColor:'transparent',margin:'0',opacity:'1',visibility:'visible'};
- for(const [k,v] of Object.entries(css))setImp(el,k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v);
- setImp(el,'display',showFloating()?'flex':'none');
- // сохранённое положение (перетаскивание)
- const place=(x,y)=>{const w=globalThis.innerWidth||800,h=globalThis.innerHeight||600;x=Math.max(4,Math.min(w-64,x));y=Math.max(4,Math.min(h-66,y));setImp(el,'left',x+'px');setImp(el,'top',y+'px');setImp(el,'right','auto');setImp(el,'bottom','auto');};
- try{const pos=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))place(pos.x,pos.y);}catch{}
- let drag=null,moved=false;
- el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY};moved=false;try{el.setPointerCapture(e.pointerId);}catch{}});
- el.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>8)moved=true;if(moved)place(e.clientX-drag.dx,e.clientY-drag.dy);});
- const end=()=>{if(drag&&moved){const r=el.getBoundingClientRect();try{localStorage.setItem(POS_KEY,JSON.stringify({x:r.left,y:r.top}));}catch{}}drag=null;};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
- el.addEventListener('click',()=>{if(moved){moved=false;return;}openNativeNova();});
- globalThis.addEventListener?.('resize',()=>{try{const r=el.getBoundingClientRect();if(r.left>0||r.top>0)place(r.left,r.top);}catch{}});
+ if(!document.body||byId(IDS.floating))return;
+ const el=document.createElement('button');el.id=IDS.floating;el.type='button';el.title='Открыть NOVA · Протокол Спектр';el.setAttribute('aria-label','Открыть NOVA · Протокол Спектр');el.textContent='✦';
+ Object.assign(el.style,{position:'fixed',left:'12px',bottom:'calc(84px + env(safe-area-inset-bottom, 0px))',width:'40px',height:'40px',border:'1px solid #d2ae75',borderRadius:'50%',background:'#312722',color:'#f9dab0',fontSize:'24px',lineHeight:'1',alignItems:'center',justifyContent:'center',display:!Ui&&showFloating()?'flex':'none',padding:'0',boxShadow:'0 2px 9px #0006',zIndex:'2147483500',cursor:'pointer',touchAction:'manipulation'});
+ el.addEventListener('click',()=>openNativeNova());
  document.body.append(el);
 }
 export function ensureNativeEntries(){
@@ -115,7 +95,6 @@ function start(){
  }
  if((!entries.wand||!entries.settings||!ready)&&attempts<80)timer=setTimeout(start,250);
 }
-if(typeof document!=='undefined'&&typeof setInterval==='function'){const t=setInterval(()=>{try{if(document.body&&!byId(IDS.floating)&&showFloating())addFloating();}catch{}},4000);t?.unref?.();}
 if(typeof document!=='undefined'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }
