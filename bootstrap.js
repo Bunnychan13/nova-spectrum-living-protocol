@@ -2,7 +2,7 @@
  * NOVA native integration. This module has no imports at initialization time.
  * It remains usable even if the primary UI module fails to load.
  */
-export const VERSION='0.3.0';
+export const VERSION='0.4.0';
 const IDS={wand:'nova-spectrum-wand',settings:'nova-spectrum-settings',floating:'nova-spectrum-floating',status:'nova-spectrum-status'};
 const FLOAT_KEY='nova_spectrum_show_launcher';
 let modulePromise=null, Ui=null, failure='',attempts=0,timer=null,ready=false,loadAttempts=0;
@@ -25,7 +25,7 @@ async function loadUi(){
  if(!context())throw Error('SillyTavern ещё загружается. Попробуйте снова.');
  status('Загрузка интерфейса NOVA…');
  // Do not await host modules during startup. The versioned import invalidates stale UI cache.
- const uiUrl=new URL('./index.js?v=0.3.0',import.meta.url);
+ const uiUrl=new URL('./index.js?v=0.4.0',import.meta.url);
  if(loadAttempts++)uiUrl.searchParams.set('retry',String(loadAttempts));
  modulePromise=import(uiUrl.href).then(ui=>{
   Ui=ui;failure='';status('NOVA '+VERSION+' · готова к работе.');return ui;
