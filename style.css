@@ -149,7 +149,7 @@ button,.file-button{background:var(--card);border:1px solid var(--line);border-r
 .feed-window .feed-id strong{font-size:17px}.feed-window .feed-id small{font-size:11px;color:var(--muted)}
 .feed-window .feed-profile .profile-divider{height:42px}
 .feed-window .nova-line{position:relative;align-items:flex-start;gap:8px;padding:0 0 15px}
-.nova-pixel{background-image:url('./nova-emotions.webp?v=0.4.1');background-size:300% 200%;background-position:0 0;image-rendering:auto;display:inline-block;width:90px;height:90px}
+.nova-pixel{background-image:url('./nova-emotions.webp?v=0.5.0');background-size:300% 200%;background-position:0 0;image-rendering:auto;display:inline-block;width:90px;height:90px}
 .nova-pixel.thinking{background-position:50% 0}.nova-pixel.sad{background-position:100% 0}.nova-pixel.alert{background-position:0 100%}.nova-pixel.sleep{background-position:50% 100%}.nova-pixel.glitch{background-position:100% 100%}
 .feed-window .nova-line .nova-pixel{width:90px;height:90px;align-self:center;filter:drop-shadow(0 3px 4px #0004)}
 .feed-window .nova-bubble{background:var(--card);border-radius:5px 12px 12px 12px;border-color:var(--line);padding:10px 12px;box-shadow:0 2px 9px #0001}
@@ -180,3 +180,84 @@ button,.file-button{background:var(--card);border:1px solid var(--line);border-r
 .launcher-art{display:flex;align-items:center;justify-content:center;width:47px;height:47px;flex-shrink:0}.launcher-art .nova-pixel{width:47px;height:47px}.launcher-label{font-size:8px;font-weight:700;letter-spacing:1.9px;line-height:1}
 @media(max-width:800px){.feed-window .screen{padding:13px 13px 24px}.feed-window .feed-mast h1{font-size:28px}.feed-window .feed-profile{padding:10px 8px;gap:7px}.feed-window .feed-profile .avatar{width:46px;height:46px}.feed-window .feed-id strong{font-size:15px}.feed-window .feed-id small{font-size:10px}.feed-window .nova-line .nova-pixel{width:75px;height:75px}.feed-window .nova-bubble{padding:8px 10px}.feed-window .nova-bubble p{font-size:12px;line-height:1.45}.feed-window .resonance-section,.feed-window .medical-section,.feed-window .assignment-section{padding:11px 12px}.feed-window .feed-title h2{font-size:19px}.feed-window .core-banner{padding:8px 10px;gap:9px}.core-orb{width:44px;height:44px}.core-copy strong{font-size:27px}.feed-window .telemetry-grid{gap:12px 13px}.feed-window .feed-news h3{font-size:17px}.feed-window .feed-news p{font-size:12.5px}.nova-launcher{width:58px;height:58px;right:10px;bottom:calc(105px + env(safe-area-inset-bottom,0px))}.launcher-art,.launcher-art .nova-pixel{width:42px;height:42px}}
 @media(max-width:365px){.feed-window .feed-profile .avatar{width:36px;height:36px}.feed-window .feed-id strong{font-size:13px}.feed-window .nova-line .nova-pixel{width:65px;height:65px}.feed-window .telemetry span{font-size:10px}.micro-trend{max-width:55px;gap:2px}.micro-trend i{width:3px}}
+
+/* ===== NOVA 0.5 · Deco Layer (поверх 0.4.1, можно удалить целиком) ===== */
+.feed-window{--gold-hi:#f0d9a8;--gold-lo:#9a7340;--glow:color-mix(in srgb,var(--accent),transparent 62%)}
+.feed-window.theme-public{--gold-hi:#d9b46a;--gold-lo:#8a6a35}
+/* шапка: золотая линия и градиентный логотип */
+.feed-window header{background:linear-gradient(180deg,color-mix(in srgb,var(--header),#fff 5%),var(--header));border-bottom:0;position:relative}
+.feed-window header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-lo) 18%,var(--gold-hi) 50%,var(--gold-lo) 82%,transparent)}
+.feed-window .brand b{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:6px}
+.feed-window .mark{filter:drop-shadow(0 0 8px var(--glow))}
+/* фон ленты: тонкий узор ар-деко (лучи) */
+.feed-window .screen{background:
+ radial-gradient(ellipse 120% 40% at 50% -6%,color-mix(in srgb,var(--accent),transparent 86%),transparent 70%),
+ repeating-linear-gradient(135deg,transparent 0 22px,color-mix(in srgb,var(--line),transparent 78%) 22px 23px),
+ linear-gradient(180deg,var(--card),var(--paper) 300px)}
+/* заголовок ленты */
+.feed-window .feed-mast h1{background:linear-gradient(180deg,var(--ink) 40%,color-mix(in srgb,var(--ink),var(--accent) 55%));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.3px}
+.feed-window .mast-rule{color:var(--accent);filter:drop-shadow(0 0 6px var(--glow))}
+.feed-window .mast-rule span{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-lo));box-shadow:0 3px 0 -0 color-mix(in srgb,var(--gold-lo),transparent 55%)}
+.feed-window .mast-rule span:last-child{background:linear-gradient(270deg,transparent,var(--gold-lo))}
+/* карточки секций: двойная рамка и уголки */
+.feed-window .resonance-section,.feed-window .medical-section,.feed-window .assignment-section,.feed-window .feed-profile{position:relative;border-color:color-mix(in srgb,var(--gold-lo),var(--line) 45%);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--line),transparent 35%),0 6px 22px #0003}
+.feed-window .resonance-section::before,.feed-window .resonance-section::after,.feed-window .medical-section::before,.feed-window .medical-section::after,.feed-window .assignment-section::before,.feed-window .assignment-section::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid var(--gold-hi);opacity:.85}
+.feed-window .resonance-section::before,.feed-window .medical-section::before,.feed-window .assignment-section::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:9px 0 0 0}
+.feed-window .resonance-section::after,.feed-window .medical-section::after,.feed-window .assignment-section::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 9px 0}
+.feed-window .feed-title h2{font-variant:small-caps;letter-spacing:.6px}
+.feed-window .feed-title h2 i{font-style:normal;color:var(--accent);filter:drop-shadow(0 0 6px var(--glow))}
+/* ядро: кольцо-дуга по значению стабильности */
+.feed-window .core-banner{--arc:var(--accent);background:linear-gradient(100deg,var(--soft),color-mix(in srgb,var(--soft),var(--accent) 9%))}
+.core-banner.positive{--arc:var(--good)}.core-banner.caution{--arc:var(--caution)}.core-banner.critical{--arc:var(--bad)}
+.core-orb{width:64px;height:64px;border:0;background:
+ radial-gradient(circle,var(--card) 0 58%,transparent 59%),
+ conic-gradient(from 0deg,var(--arc) calc(var(--p,0)*1%),color-mix(in srgb,var(--line),transparent 30%) 0);
+ box-shadow:0 0 18px color-mix(in srgb,var(--arc),transparent 70%)}
+.core-orb::before{inset:15px;border-color:var(--arc);opacity:.55}
+.core-orb span{color:var(--arc);font-size:30px;text-shadow:0 0 14px var(--arc)}
+.core-copy strong{font-size:36px;letter-spacing:-.5px}
+/* показатели: сегментированная шкала */
+.feed-window .telemetry .track{height:7px;border-radius:2px;background:color-mix(in srgb,var(--line),transparent 25%);-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.feed-window .telemetry .track span{border-radius:0;background-image:linear-gradient(90deg,transparent,#fff3 70%,#fff6)}
+.telemetry.critical .track span{animation:nv-pulse 2.4s ease-in-out infinite}
+@keyframes nv-pulse{50%{opacity:.55}}
+.feed-window .telemetry strong{font-family:Georgia,serif;letter-spacing:-.3px}
+/* Нова: лёгкое парение и свечение по настроению */
+.feed-window .nova-line .nova-pixel{animation:nv-float 5s ease-in-out infinite;filter:drop-shadow(0 3px 8px var(--glow))}
+@keyframes nv-float{50%{transform:translateY(-4px)}}
+.mood-alert .nova-pixel,.mood-glitch .nova-pixel{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--bad),transparent 40%))}
+.feed-window .nova-bubble{border-color:color-mix(in srgb,var(--gold-lo),var(--line) 40%);background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card),var(--accent) 6%))}
+.feed-window .nova-bubble span{font-variant:small-caps;font-weight:700}
+/* назначения: ромбовые маркеры */
+.feed-window .feed-task .task-check{border:1px solid var(--gold-lo);background:var(--soft);color:var(--accent);transition:transform .2s,background .2s}
+.feed-window .feed-task .task-check:active{transform:scale(.88) rotate(45deg);background:var(--accent);color:var(--card)}
+/* новости: три разных вида */
+.feed-window .feed-news{position:relative;overflow:hidden}
+.feed-window .feed-news.k-observed{border-left-color:var(--good);background:linear-gradient(90deg,color-mix(in srgb,var(--good),transparent 90%),var(--card) 45%)}
+.feed-window .feed-news.k-observed::after{content:'✓ ФАКТ';position:absolute;right:10px;top:9px;font:700 9px/1 Arial,sans-serif;letter-spacing:1.4px;color:var(--good);border:1px solid currentColor;padding:3px 6px;border-radius:2px;transform:rotate(3deg);opacity:.7}
+.feed-window .feed-news.k-scheduled{border-left:0;border-top:3px double var(--caution);border-radius:8px;background:repeating-linear-gradient(-45deg,var(--card) 0 10px,color-mix(in srgb,var(--card),var(--caution) 6%) 10px 11px)}
+.feed-window .feed-news.k-daily{border-left-color:var(--gold-lo);border-style:solid;box-shadow:inset 0 -26px 28px -30px var(--glow),0 2px 6px #0001}
+.feed-window .feed-news h3{font-family:Georgia,serif;letter-spacing:-.15px}
+/* хроника: светящиеся узлы */
+.feed-window .feed-fact{border-left:1px solid var(--gold-lo);margin-left:4px;padding-bottom:6px}
+.feed-window .feed-fact:before{left:-6px;top:5px;font-size:11px;color:var(--gold-hi);background:transparent;text-shadow:0 0 8px var(--accent)}
+.feed-window .feed-fact small{color:var(--accent);font-weight:700;letter-spacing:.8px;font-variant:small-caps}
+/* архив: вкладка-папка */
+.feed-window .feed-section details{border-radius:0 10px 10px 10px;border-top:2px solid var(--gold-lo)}
+/* плавающая кнопка */
+.nova-launcher{background:radial-gradient(circle at 30% 20%,#5a4636,#1f1815);border-color:var(--gold-hi,#e6c992);box-shadow:0 4px 18px #000a,0 0 16px #d5b47c40,inset 0 0 0 3px #cfa76f24}
+@media(prefers-reduced-motion:reduce){.feed-window .nova-line .nova-pixel,.telemetry.critical .track span{animation:none}}
+
+/* ===== NOVA 0.5 · День / ночь ===== */
+/* Кремовая «дневная» палитра: светлая лента, тёмная шапка, золото — как на концепт-листах */
+.window.feed-window.scheme-light.theme-bureau,.window.feed-window.scheme-light.theme-archive{--paper:#efe4cd;--card:#f9f1df;--soft:#eadcbf;--ink:#2e251b;--muted:#7a6a52;--line:#d2bd95;--accent:#8a5a26;--gold:#b08645;--gold-hi:#dcb66e;--gold-lo:#8a6a35;--button:#3a2d22;--button-text:#fff1d2;--header:#2a221b;--good:#47714b;--caution:#93602b;--bad:#a53936;--pixel:#c99a5a;--glow:#c9974d40;color-scheme:light}
+.window.feed-window.scheme-light.theme-curse{--paper:#ebe4f0;--card:#f7f2fa;--soft:#dfd4e8;--ink:#2b2236;--muted:#6f6380;--line:#cbbcdb;--accent:#6e4a8c;--gold:#9a76b0;--gold-hi:#d2b4ea;--gold-lo:#7a5a95;--button:#3a2c48;--button-text:#f6ecfb;--header:#231b2c;--good:#3f7358;--caution:#7d5a8f;--bad:#a8445c;--glow:#9a76b040;color-scheme:light}
+/* Тёмная версия гражданского портала */
+.window.feed-window.scheme-dark.theme-public{--paper:#28221e;--card:#312a24;--soft:#392e25;--ink:#f4e7d0;--muted:#bcad98;--line:#5d4c3b;--accent:#deb77d;--gold:#ab8150;--gold-hi:#f0d9a8;--gold-lo:#9a7340;--button:#dfb779;--button-text:#2a2119;--header:#211b17;--good:#a6c8a4;--caution:#e1b980;--bad:#ed998d;--pixel:#e9c18c;color-scheme:dark}
+/* дневной вид: убрать тяжёлые тёмные тени, фон ленты светлее */
+.feed-window.scheme-light .resonance-section,.feed-window.scheme-light .medical-section,.feed-window.scheme-light .assignment-section,.feed-window.scheme-light .feed-profile{box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--gold-lo),transparent 70%),0 4px 14px #5a3d1a1f}
+.feed-window.scheme-light .feed-mast h1{background:linear-gradient(180deg,#2e251b 30%,#8a5a26);-webkit-background-clip:text;background-clip:text;color:transparent}
+.feed-window.scheme-light .feed-news{box-shadow:0 2px 8px #5a3d1a14}
+.feed-window.scheme-light .nova-line .nova-pixel{filter:drop-shadow(0 3px 6px #7a551f55)}
+/* кнопка день/ночь в шапке */
+.feed-window .header-actions .icon-button{font-size:19px}
