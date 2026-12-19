@@ -27,7 +27,7 @@ test('dashboard renders, controls operate and model response changes saved chat 
  const ui=await import('../index.js?test=dashboard');
  ui.openNova();
  const root=globalThis.mockRoot,mount=root.children[1];
- assert.match(mount.innerHTML,/Сводка/);assert.match(mount.innerHTML,/bottom-nav/);assert.match(mount.innerHTML,/syncAll/);
+ assert.match(mount.innerHTML,/Оперативная лента/);assert.doesNotMatch(mount.innerHTML,/bottom-nav|side-nav/);assert.match(mount.innerHTML,/nova-pixel/);assert.match(mount.innerHTML,/syncAll/);
  const click=(action,extra={})=>root.handlers.click({target:{closest:s=>s==='[data-action]'?{dataset:{action,...extra}}:null}});
  click('routine');click('nav',{tab:'tasks'});
  assert.match(mount.innerHTML,/Проверка ошейника/);
@@ -35,7 +35,7 @@ test('dashboard renders, controls operate and model response changes saved chat 
  click('taskDone',{id});assert.equal(meta.nova_spectrum_living_protocol_v1.medical.collar,'Активен');
  click('analyze');await new Promise(r=>setTimeout(r,10));
  assert.equal(meta.nova_spectrum_living_protocol_v1.metrics.stability,69);
- assert.equal(meta.nova_spectrum_living_protocol_v1.facts[0].text,'Пройден осмотр');
+ assert.equal(meta.nova_spectrum_living_protocol_v1.facts[0].text,'Пройден осмотр');assert.equal(meta.nova_spectrum_living_protocol_v1.metrics.reserve,65);assert.equal(meta.nova_spectrum_living_protocol_v1.metricSources.reserve,'estimated');
  click('nav',{tab:'settings'});assert.match(mount.innerHTML,/Оформление/);
  root.handlers.change({target:{dataset:{},name:'p:kind',value:'curse',tagName:'SELECT'}});
  assert.equal(meta.nova_spectrum_living_protocol_v1.profile.mode,'curse');
