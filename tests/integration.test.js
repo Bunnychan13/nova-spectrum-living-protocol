@@ -44,3 +44,15 @@ test('dashboard renders, controls operate and model response changes saved chat 
  await new Promise(r=>setTimeout(r,350));
  delete globalThis.document;delete globalThis.SillyTavern;delete globalThis.mockRoot;
 });
+test('automatically selected linked lorebooks, independent IDs and saved checkbox overrides',async()=>{
+ const S=await import('../sources.js'), E=await import('../engine.js');
+ const c={characterId:0,characters:[{avatar:'Amory.png',data:{extensions:{world:'Spectrum'},description:'Куратор'}}],powerUserSettings:{persona_description_lorebook:'Iris',persona_description:'Ирис — Канарейка'},chatMetadata:{world_info:'Scene'}};
+ const rows=S.discoverSources(c,{world_info:{charLore:[{name:'Amory',extraBooks:['Team']}]},world_names:['Spectrum','Iris','Scene','Team','Unrelated']});
+ const s=E.fresh();assert.deepEqual(rows.filter(r=>S.isSelected(s,r)).map(r=>r.name),['Карточка персонажа','Описание персоны','Spectrum','Team','Scene','Iris']);
+ const data={entries:{0:{uid:0,comment:'Гончие',key:['Гончая'],content:'Лор'}}};
+ s.archive=S.mergeBook(s.archive,E.importArchive(data),'Spectrum');s.archive=S.mergeBook(s.archive,E.importArchive(data),'Iris');
+ assert.equal(new Set(s.archive.items.map(x=>x.id)).size,2);
+ s.sourceChoices[S.bookKey('Iris')]=false;
+ assert.equal(rows.find(r=>r.name==='Iris').linked,true);assert.equal(S.isSelected(s,rows.find(r=>r.name==='Iris')),false);
+ assert.doesNotMatch(S.sourceExcerpt(s,rows,c,'Гончая'),/Лорбук Iris:/);assert.match(S.sourceExcerpt(s,rows,c,'Гончая'),/Ирис — Канарейка/);
+});

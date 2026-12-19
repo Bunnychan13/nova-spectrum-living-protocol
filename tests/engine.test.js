@@ -14,7 +14,7 @@ test('unrelated chats disabled and parsing rejects invalid text',()=>{assert.equ
 test('canon profiles are distinct from generations',()=>{assert.ok(E.PROFILES.hound.includes('Бета — тактик'));assert.ok(E.PROFILES.canary.includes('Территориальный'));assert.ok(E.PROFILES.resonator.includes('Манипулятор спектра (Shaper)'));});
 test('v1 metadata migrates with new collections and preserves old values',()=>{
  const s=E.hydrate({version:1,enabled:true,profile:{name:'A',kind:'hound',mode:'bureau'},metrics:{stability:61}});
- assert.equal(s.version,2);assert.equal(s.profile.name,'A');assert.equal(s.metrics.stability,61);assert.deepEqual(s.achievements,[]);assert.deepEqual(s.people,[]);
+ assert.equal(s.version,3);assert.equal(s.profile.name,'A');assert.equal(s.metrics.stability,61);assert.deepEqual(s.achievements,[]);assert.deepEqual(s.people,[]);
 });
 test('completion, chronology, telemetry history and relationship updates',()=>{
  const s=subject('canary');s.time.period='Утро';E.routine(s);s.metrics.stability=60;
@@ -33,4 +33,10 @@ test('proposal access, task and lore context are explicit and isolated',()=>{
 });
 test('null malformed report list items do not crash',()=>{
  const s=subject('resonator');assert.doesNotThrow(()=>E.applyAnalysis(s,{incidents:[null],assignments:[null],news:[null],progress:[null],people:[null]}));
+});
+test('role identification requires evidence, preserves manually confirmed profile',()=>{
+ const s=E.fresh();s.enabled=true; E.applyAnalysis(s,{profile:{kind:'canary',mode:'bureau'}});assert.equal(s.profile.kind,'unknown');
+ E.applyAnalysis(s,{profile:{kind:'canary',mode:'bureau',evidence:'Персона указана как Канарейка',subtype:'Стабилизатор'},date:'15 октября 2024',initialMetrics:{stability:72}});
+ assert.equal(s.profile.kind,'canary');assert.equal(s.profile.mode,'bureau');assert.equal(s.metrics.stability,72);assert.equal(s.time.date,'15 октября 2024');
+ s.profileLocked=true;E.applyAnalysis(s,{profile:{kind:'hound',mode:'bureau',evidence:'Другой персонаж'}});assert.equal(s.profile.kind,'canary');
 });
