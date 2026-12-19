@@ -2,7 +2,7 @@
  * NOVA native integration. This module has no imports at initialization time.
  * It remains usable even if the primary UI module fails to load.
  */
-export const VERSION='0.2.0';
+export const VERSION='0.3.0';
 const IDS={wand:'nova-spectrum-wand',settings:'nova-spectrum-settings',floating:'nova-spectrum-floating',status:'nova-spectrum-status'};
 const FLOAT_KEY='nova_spectrum_show_launcher';
 let modulePromise=null, Ui=null, failure='',attempts=0,timer=null,ready=false,loadAttempts=0;
@@ -25,7 +25,7 @@ async function loadUi(){
  if(!context())throw Error('SillyTavern ещё загружается. Попробуйте снова.');
  status('Загрузка интерфейса NOVA…');
  // Do not await host modules during startup. The versioned import invalidates stale UI cache.
- const uiUrl=new URL('./index.js?v=0.2.0',import.meta.url);
+ const uiUrl=new URL('./index.js?v=0.3.0',import.meta.url);
  if(loadAttempts++)uiUrl.searchParams.set('retry',String(loadAttempts));
  modulePromise=import(uiUrl.href).then(ui=>{
   Ui=ui;failure='';status('NOVA '+VERSION+' · готова к работе.');return ui;
@@ -55,12 +55,17 @@ function addWand(){
 function addSettings(){
  const parent=byId('extensions_settings2')||byId('extensions_settings');if(!parent)return false;if(byId(IDS.settings))return true;
  const outer=document.createElement('div');outer.id=IDS.settings;outer.className='inline-drawer';
- outer.innerHTML=`<div class="inline-drawer-toggle inline-drawer-header"><b>✦ NOVA · Протокол Спектр</b><div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div><div class="inline-drawer-content"><p id="${IDS.status}">NOVA ${VERSION} · загрузка</p><div data-nova-buttons></div><label class="checkbox_label"><input type="checkbox" data-nova-floating> Плавающая кнопка NOVA</label><p><a href="https://t.me/Usagi_s_Cabinet" target="_blank" rel="noopener noreferrer">Создано Usagi’s Cabinet</a></p></div>`;
+ outer.innerHTML=`<div class="inline-drawer-toggle inline-drawer-header"><b>✦ NOVA · Протокол Спектр</b><div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div><div class="inline-drawer-content"><p id="${IDS.status}">NOVA ${VERSION} · загрузка</p><div data-nova-buttons></div><label class="checkbox_label"><input type="checkbox" data-nova-floating> Плавающая кнопка NOVA</label><details style="border:1px solid currentColor;border-radius:4px;padding:8px;margin:6px 0"><summary><b>Синхронизация и влияние на РП</b></summary><label class="checkbox_label"><input type="checkbox" data-nova-auto> Автоанализ после ответов</label><small>Дополнительные запросы к подключённой модели. Источники и состояние сохраняются в текущем чате.</small></details><details style="border:1px solid currentColor;border-radius:4px;padding:8px;margin:6px 0"><summary><b>Оформление</b></summary><select data-nova-theme><option value="auto">По роли</option><option value="bureau">Агитация Бюро</option><option value="archive">Закрытый архив</option><option value="public">Гражданская сводка</option><option value="curse">Искажённый сигнал</option></select></details><p>Обновлено 19.12.2026</p><p><a href="https://t.me/Usagi_s_Cabinet" target="_blank" rel="noopener noreferrer">Создано Usagi’s Cabinet</a></p></div>`;
  const buttons=outer.querySelector('[data-nova-buttons]');
  buttons.append(nativeButton('Открыть NOVA','fa-solid fa-star',()=>openNativeNova()),nativeButton('Профиль и режимы','fa-solid fa-gear',()=>openNativeNova(true)));
  const checkbox=outer.querySelector('[data-nova-floating]');checkbox.checked=showFloating();
  checkbox.addEventListener('change',()=>{try{localStorage.setItem(FLOAT_KEY,checkbox.checked?'1':'0');}catch{}const el=byId(IDS.floating);if(el)el.style.display=checkbox.checked?'flex':'none';});
- parent.append(outer);
+ const auto=outer.querySelector('[data-nova-auto]'),theme=outer.querySelector('[data-nova-theme]');
+ const sync=()=>{const p=Ui?.getNovaPreferences?.();if(!p)return;if(auto)auto.checked=p.auto;if(theme)theme.value=p.theme;};
+ if(auto)auto.addEventListener('change',()=>loadUi().then(ui=>ui.setNovaPreference('auto',auto.checked)).catch(()=>{}));
+ if(theme)theme.addEventListener('change',()=>loadUi().then(ui=>ui.setNovaPreference('theme',theme.value)).catch(()=>{}));
+ outer.addEventListener?.('click',()=>setTimeout(sync,0));
+ parent.append(outer);if(context())loadUi().then(sync).catch(()=>{});
  status(Ui?'NOVA '+VERSION+' · готова к работе.':failure?'Ошибка запуска NOVA: '+failure:'NOVA '+VERSION+' · загрузка');
  return true;
 }
