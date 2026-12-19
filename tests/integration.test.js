@@ -27,7 +27,7 @@ test('dashboard renders, controls operate and model response changes saved chat 
  const ui=await import('../index.js?test=dashboard');
  ui.openNova();
  const root=globalThis.mockRoot,mount=root.children[1];
- assert.match(mount.innerHTML,/Оперативная лента/);assert.doesNotMatch(mount.innerHTML,/bottom-nav|side-nav/);assert.match(mount.innerHTML,/nova-pixel/);assert.match(mount.innerHTML,/syncAll/);
+ assert.match(mount.innerHTML,/Оперативная лента/);assert.doesNotMatch(mount.innerHTML,/bottom-nav|side-nav/);assert.match(mount.innerHTML,/nova-pixel/);assert.match(mount.innerHTML,/syncAll/);assert.match(mount.innerHTML,/Медконтроль/);assert.match(mount.innerHTML,/core-banner/);ui.closeNova();assert.match(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(false);assert.doesNotMatch(mount.innerHTML,/nova-launcher/);ui.setLauncherPreference(true);ui.openNova();
  const click=(action,extra={})=>root.handlers.click({target:{closest:s=>s==='[data-action]'?{dataset:{action,...extra}}:null}});
  click('routine');click('nav',{tab:'tasks'});
  assert.match(mount.innerHTML,/Проверка ошейника/);
@@ -55,4 +55,14 @@ test('automatically selected linked lorebooks, independent IDs and saved checkbo
  s.sourceChoices[S.bookKey('Iris')]=false;
  assert.equal(rows.find(r=>r.name==='Iris').linked,true);assert.equal(S.isSelected(s,rows.find(r=>r.name==='Iris')),false);
  assert.doesNotMatch(S.sourceExcerpt(s,rows,c,'Гончая'),/Лорбук Iris:/);assert.match(S.sourceExcerpt(s,rows,c,'Гончая'),/Ирис — Канарейка/);
+});
+
+test('persona portrait belongs to the identity and never leaks another persona portrait',async()=>{
+ const S=await import('../sources.js');
+ const context={name1:'Никс Кальдер',userAvatar:'iris.png',powerUserSettings:{personas:{'iris.png':'Ирис Рен','nyx.png':'Никс Кальдер'}}};
+ assert.equal(S.personaAvatar(context,'Никс Кальдер'),'nyx.png');
+ assert.equal(S.personaAvatar(context,'Ирис Рен'),'iris.png');
+ assert.equal(S.personaAvatar(context,'Незнакомый персонаж'),'');
+ assert.equal(S.localAvatarUrl('nyx.png','http://localhost/'),'http://localhost/User%20Avatars/nyx.png');
+ assert.equal(S.localAvatarUrl('https://unrelated.example/file.png','http://localhost/'),'');
 });

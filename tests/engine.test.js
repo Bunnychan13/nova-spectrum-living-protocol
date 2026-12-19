@@ -56,3 +56,10 @@ test('recover fenced JSON with trailing comma and reject truncated report',()=>{
  assert.deepEqual(E.parseReport('Предисловие: {"initialMetrics":{"sync":60,},}'),{initialMetrics:{sync:60}});
  assert.throws(()=>E.parseReport('{"profile":'));
 });
+
+test('daytime first synchronization creates sensory routine without erasing known medical status',()=>{
+ const s=subject('canary');s.time.period='День';s.medical.collar='Активен';s.medical.inhibitor='Принят';
+ assert.equal(E.routine(s),true);assert.equal(s.medical.collar,'Активен');assert.equal(s.medical.inhibitor,'Принят');
+ assert.equal(E.routine(s),false);assert.equal(s.tasks.length,4);
+ s.time.day++;assert.equal(E.routine(s),true);assert.equal(s.medical.inhibitor,'Не отмечено');
+});
